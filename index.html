@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ApexFit" />
+  <title>ApexFit — Mon Suivi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #06b6d4;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.4;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header span { font-size: 0.78rem; color: var(--muted); }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 6px; color: #fff; }
+    .card h3 { font-size: 0.92rem; margin-bottom: 8px; color: var(--accent-2); }
+    .sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #06211c;
+      border-color: transparent;
+    }
+    .exo-item {
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .exo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .exo-title { font-weight: 700; font-size: 0.92rem; }
+    .exo-meta { font-size: 0.78rem; color: var(--accent-2); margin-top: 2px; }
+    .check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .exo-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 64px; resize: vertical; }
+    .btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timer-display {
+      font-size: 1.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      min-width: 78px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .meal-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .meal-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .meal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .meal-time { font-size: 0.75rem; color: var(--accent-2); font-weight: 600; }
+    .water-bar {
+      height: 12px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+      border: 1px solid var(--border);
+    }
+    .water-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.25s ease;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); }
+    .log-list { margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    nav button .ico { font-size: 1.2rem; }
+    nav button.active { color: var(--accent); }
+    .saved-toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #052e16;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .saved-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ApexFit</h1>
+  <span id="todayLabel"></span>
+</header>
+<div class="saved-toast" id="toast">Sauvegardé ✓</div>
+
+<main>
+  <!-- ONGLET 1 : ENTRAINEMENT -->
+  <section id="tab-workout" class="tab-panel active">
+    <div class="card">
+      <h3>Minuteur de repos</h3>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div class="row">
+          <button class="btn btn-secondary" onclick="startTimer(60)">60s</button>
+          <button class="btn btn-secondary" onclick="startTimer(90)">90s</button>
+          <button class="btn btn-secondary" onclick="startTimer(120)">120s</button>
+          <button class="btn btn-danger" onclick="stopTimer()">Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pill-row" id="dayPills"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 id="workoutTitle">Séance</h2>
+        <button class="btn btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="resetCurrentWorkoutChecks()">Réinit. coches</button>
+      </div>
+      <div class="sub" id="workoutDesc"></div>
+      <div id="exoList"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 2 : NUTRITION -->
+  <section id="tab-nutrition" class="tab-panel">
+    <div class="card">
+      <h2>Nutrition &amp; Repas familiaux</h2>
+      <p class="sub">Cible progressive : ~2 450 – 2 550 kcal (protéines élevées). Commence par de petites portions pour habituer ton estomac.</p>
+      <label class="sub" for="portionLevel" style="display:block;margin-bottom:4px;">Niveau de portions cette semaine :</label>
+      <select id="portionLevel" onchange="saveNutritionMeta()">
+        <option value="petites">Semaine 1-2 : Petites portions (adaptation estomac)</option>
+        <option value="moyennes">Semaine 3-4 : Portions moyennes</option>
+        <option value="completes">Semaine 5+ : Portions complètes (prise de masse propre)</option>
+      </select>
+    </div>
+
+    <div class="card" id="mealsContainer"></div>
+  </section>
+
+  <!-- ONGLET 3 : COMPLEMENTS & EAU -->
+  <section id="tab-supps" class="tab-panel">
+    <div class="card">
+      <h2>Hydratation du jour (Objectif : 3,0 L)</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="waterText" style="font-size:1.3rem;color:var(--accent-2);">0.00 L / 3.00 L</strong>
+        <button class="btn btn-secondary" style="padding:6px 10px;font-size:0.75rem;" onclick="setWater(0)">Remettre à 0</button>
+      </div>
+      <div class="water-bar"><div class="water-fill" id="waterFill"></div></div>
+      <div class="row">
+        <button class="btn" onclick="addWater(0.25)">+250 ml</button>
+        <button class="btn" onclick="addWater(0.5)">+500 ml</button>
+        <button class="btn btn-secondary" onclick="addWater(-0.25)">-250 ml</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Compléments</h2>
+      <p class="sub">Introduction progressive pour respecter ton estomac.</p>
+      <div id="suppsList"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 4 : EVOLUTION -->
+  <section id="tab-progress" class="tab-panel">
+    <div class="card">
+      <h2>Mes mesures</h2>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="val" id="statWeight">69.0</div><div class="lbl">Poids (kg)</div></div>
+        <div class="stat-box"><div class="val" id="statArm">--</div><div class="lbl">Bras (cm)</div></div>
+        <div class="stat-box"><div class="val" id="statWaist">--</div><div class="lbl">Taille (cm)</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input type="number" step="0.1" id="inWeight" placeholder="Poids (kg)" />
+        <input type="number" step="0.5" id="inArm" placeholder="Bras (cm)" />
+        <input type="number" step="0.5" id="inWaist" placeholder="Taille (cm)" />
+      </div>
+      <button class="btn" style="width:100%;" onclick="addProgressEntry()">Enregistrer le point du jour</button>
+    </div>
+
+    <div class="card">
+      <h3>Historique des pesées</h3>
+      <div class="log-list" id="progressLog"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" onclick="switchTab('workout', this)"><span class="ico">💪</span><span>Entraînement</span></button>
+  <button onclick="switchTab('nutrition', this)"><span class="ico">🍽️</span><span>Nutrition</span></button>
+  <button onclick="switchTab('supps', this)"><span class="ico">💊</span><span>Compléments</span></button>
+  <button onclick="switchTab('progress', this)"><span class="ico">📈</span><span>Évolution</span></button>
+</nav>
+
+<script>
+  const WORKOUTS = [
+    {
+      id: 'upperA', label: 'Lun • Haut A', title: 'Haut du corps A (Force / Base)',
+      desc: 'Repos : 2 min polyarticulaires, 1m15-1m30 isolation.',
+      exos: [
+        { name: 'Développé couché haltères (ou barre)', target: '4 × 6-8 reps' },
+        { name: 'Tirage vertical poulie haute', target: '4 × 8-10 reps' },
+        { name: 'Développé incliné machine ou haltères', target: '3 × 8-10 reps' },
+        { name: 'Rowing buste penché / T-bar / machine', target: '3 × 8-10 reps' },
+        { name: 'Élévations latérales haltères / poulie', target: '4 × 12-15 reps' },
+        { name: 'Extension triceps poulie (corde)', target: '3 × 10-12 reps' },
+        { name: 'Curl biceps haltères', target: '3 × 10-12 reps' }
+      ]
+    },
+    {
+      id: 'lowerA', label: 'Mar • Bas A', title: 'Bas du corps A (Quadriceps)',
+      desc: 'Repos : 2 min sur les gros mouvements, 1m15 isolation.',
+      exos: [
+        { name: 'Presse à cuisses inclinée (ou Squat)', target: '4 × 8-10 reps' },
+        { name: 'Fentes marchées ou bulgares', target: '3 × 10 reps / jambe' },
+        { name: 'Leg extension (machine)', target: '3 × 12-15 reps' },
+        { name: 'Leg curl allongé ou assis', target: '3 × 10-12 reps' },
+        { name: 'Mollets debout ou à la presse', target: '4 × 12-15 reps' },
+        { name: 'Crunch à la poulie haute', target: '3 × 12-15 reps' }
+      ]
+    },
+    {
+      id: 'upperB', label: 'Ven • Haut B', title: 'Haut du corps B (Volume / V-Taper)',
+      desc: 'Focus largeur d’épaules, haut de pecs et posture.',
+      exos: [
+        { name: 'Développé incliné barre / convergente', target: '4 × 8-10 reps' },
+        { name: 'Rowing assis poulie basse (serré)', target: '4 × 10-12 reps' },
+        { name: 'Dips (assistés ou lestés) / Écartés', target: '3 × 10-12 reps' },
+        { name: 'Tractions / Tirage vertical serré', target: '3 × 10-12 reps' },
+        { name: 'Développé militaire haltères', target: '3 × 8-10 reps' },
+        { name: 'Face pull (poulie haute)', target: '3 × 15 reps' },
+        { name: 'Curl marteau haltères', target: '3 × 12 reps' }
+      ]
+    },
+    {
+      id: 'lowerB', label: 'Sam • Bas B', title: 'Bas du corps B (Ischios / Fessiers)',
+      desc: 'Chaîne postérieure + gainage solide.',
+      exos: [
+        { name: 'Soulevé de terre jambes tendues', target: '4 × 8-10 reps' },
+        { name: 'Hip thrust (barre ou machine)', target: '3 × 10-12 reps' },
+        { name: 'Squat gobelet ou Hack squat', target: '3 × 10-12 reps' },
+        { name: 'Leg curl assis', target: '3 × 12-15 reps' },
+        { name: 'Mollets assis', target: '4 × 15 reps' },
+        { name: 'Gainage planche', target: '3 × 45-60 sec' }
+      ]
+    },
+    {
+      id: 'bonus', label: 'Opt • Séance 5', title: 'Séance 5 Optionnelle : Épaules / Bras / Abdos',
+      desc: '45 min max, mercredi ou dimanche selon ta forme.',
+      exos: [
+        { name: 'Élévations latérales poulie (unilatéral)', target: '4 × 15 reps' },
+        { name: 'Oiseau haltères ou pec-deck inversé', target: '3 × 15 reps' },
+        { name: 'Barre au front ou extension nuque', target: '3 × 10-12 reps' },
+        { name: 'Curl incliné haltères', target: '3 × 10-12 reps' },
+        { name: 'Relevés de jambes suspendu / sol', target: '3 × 12-15 reps' }
+      ]
+    }
+  ];
+
+  const MEALS = [
+    { id: 'bf', name: 'Petit-déjeuner', time: '07h30 - 08h00', hint: 'Flocons d’avoine (40-80g) + whey/Skyr + fruit + amandes', note: false },
+    { id: 'sn1', name: 'Collation 1 (bureau)', time: '10h30', hint: '1 fruit + 15-20g d’amandes/noix', note: false },
+    { id: 'lunch', name: 'Déjeuner (famille)', time: '12h00 - 13h30', hint: 'Assure une portion de protéines (viande/poisson/œufs)', note: true },
+    { id: 'sn2', name: 'Collation 2 (pré-salle)', time: '16h30 - 17h00', hint: 'Skyr / fromage blanc 0% + fruit (ou whey + compote)', note: false },
+    { id: 'dinner', name: 'Dîner (famille)', time: '20h00 - 20h30', hint: 'Note le repas familial ci-dessous pour suivre', note: true }
+  ];
+
+  const SUPPS = [
+    { id: 'mag', name: 'Magnésium', timing: 'Le soir (récupération & sommeil)' },
+    { id: 'omega', name: 'Oméga-3', timing: 'Pendant un repas (dès tolérance estomac)' },
+    { id: 'crea', name: 'Créatine (3-5 g)', timing: 'Fin de repas avec glucides (à ajouter progressivement)' }
+  ];
+
+  const STORAGE_KEY = 'apexfit_state_v1';
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+    selectedWorkout: 'upperA',
+    workouts: {},
+    meals: {},
+    portionLevel: 'petites',
+    water: 0,
+    supps: {},
+    progress: [{ date: new Date().toLocaleDateString('fr-FR'), weight: 69.0, arm: '', waist: '' }]
+  };
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 900);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  let timerInt = null, timerSec = 90;
+  function updateTimerUI() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+  function startTimer(sec) {
+    stopTimer();
+    timerSec = sec;
+    updateTimerUI();
+    timerInt = setInterval(() => {
+      timerSec--;
+      updateTimerUI();
+      if (timerSec <= 0) {
+        stopTimer();
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        document.getElementById('timerDisplay').textContent = 'GO !';
+      }
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timerInt) clearInterval(timerInt);
+    timerInt = null;
+  }
+
+  function renderDayPills() {
+    const c = document.getElementById('dayPills');
+    c.innerHTML = '';
+    WORKOUTS.forEach(w => {
+      const b = document.createElement('button');
+      b.className = 'pill' + (state.selectedWorkout === w.id ? ' active' : '');
+      b.textContent = w.label;
+      b.onclick = () => { state.selectedWorkout = w.id; persist(); renderDayPills(); renderWorkout(); };
+      c.appendChild(b);
+    });
+  }
+  function renderWorkout() {
+    const w = WORKOUTS.find(x => x.id === state.selectedWorkout) || WORKOUTS[0];
+    document.getElementById('workoutTitle').textContent = w.title;
+    document.getElementById('workoutDesc').textContent = w.desc;
+    const list = document.getElementById('exoList');
+    list.innerHTML = '';
+    w.exos.forEach((exo, idx) => {
+      const key = `${w.id}_${idx}`;
+      const d = state.workouts[key] || { done: false, weight: '', reps: '' };
+      const el = document.createElement('div');
+      el.className = 'exo-item';
+      el.innerHTML = `
+        <div class="exo-top">
+          <label class="check-wrap">
+            <input type="checkbox" ${d.done ? 'checked' : ''} onchange="updateExo('${key}','done',this.checked)" />
+            <div>
+              <div class="exo-title">${exo.name}</div>
+              <div class="exo-meta">${exo.target}</div>
+            </div>
+          </label>
+        </div>
+        <div class="exo-inputs">
+          <input type="text" placeholder="Charge (kg)" value="${d.weight || ''}" oninput="updateExo('${key}','weight',this.value)" />
+          <input type="text" placeholder="Reps réalisées" value="${d.reps || ''}" oninput="updateExo('${key}','reps',this.value)" />
+        </div>
+      `;
+      list.appendChild(el);
+    });
+  }
+  function updateExo(key, field, val) {
+    if (!state.workouts[key]) state.workouts[key] = { done: false, weight: '', reps: '' };
+    state.workouts[key][field] = val;
+    persist();
+  }
+  function resetCurrentWorkoutChecks() {
+    const w = WORKOUTS.find(x => x.id === state.selectedWorkout);
+    w.exos.forEach((_, idx) => {
+      const key = `${w.id}_${idx}`;
+      if (state.workouts[key]) state.workouts[key].done = false;
+    });
+    persist();
+    renderWorkout();
+  }
+
+  function saveNutritionMeta() {
+    state.portionLevel = document.getElementById('portionLevel').value;
+    persist();
+  }
+  function renderMeals() {
+    document.getElementById('portionLevel').value = state.portionLevel || 'petites';
+    const c = document.getElementById('mealsContainer');
+    c.innerHTML = '<h3>Repas &amp; Collations du jour</h3>';
+    MEALS.forEach(m => {
+      const d = state.meals[m.id] || { done: false, text: '' };
+      const div = document.createElement('div');
+      div.className = 'meal-item';
+      div.innerHTML = `
+        <div class="meal-head">
+          <label class="check-wrap">
+            <input type="checkbox" ${d.done ? 'checked' : ''} onchange="updateMeal('${m.id}','done',this.checked)" />
+            <strong>${m.name}</strong>
+          </label>
+          <span class="meal-time">${m.time}</span>
+        </div>
+        <div class="sub" style="margin-bottom:${m.note ? '6px' : '0'};">${m.hint}</div>
+        ${m.note ? `<textarea placeholder="Plat / portions..." oninput="updateMeal('${m.id}','text',this.value)">${d.text || ''}</textarea>` : ''}
+      `;
+      c.appendChild(div);
+    });
+  }
+  function updateMeal(id, field, val) {
+    if (!state.meals[id]) state.meals[id] = { done: false, text: '' };
+    state.meals[id][field] = val;
+    persist();
+  }
+
+  function renderWater() {
+    const w = Math.max(0, Math.round((state.water || 0) * 100) / 100);
+    document.getElementById('waterText').textContent = `${w.toFixed(2)} L / 3.00 L`;
+    document.getElementById('waterFill').style.width = `${Math.min(100, (w / 3) * 100)}%`;
+  }
+  function addWater(delta) {
+    state.water = Math.max(0, (state.water || 0) + delta);
+    persist();
+    renderWater();
+  }
+  function setWater(v) {
+    state.water = v;
+    persist();
+    renderWater();
+  }
+  function renderSupps() {
+    const c = document.getElementById('suppsList');
+    c.innerHTML = '';
+    SUPPS.forEach(s => {
+      const checked = !!state.supps[s.id];
+      const div = document.createElement('div');
+      div.className = 'exo-item';
+      div.innerHTML = `
+        <label class="check-wrap">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSupp('${s.id}', this.checked)" />
+          <div>
+            <div class="exo-title">${s.name}</div>
+            <div class="exo-meta">${s.timing}</div>
+          </div>
+        </label>
+      `;
+      c.appendChild(div);
+    });
+  }
+  function toggleSupp(id, val) {
+    state.supps[id] = val;
+    persist();
+  }
+
+  function renderProgress() {
+    const arr = state.progress || [];
+    const last = arr[arr.length - 1] || {};
+    document.getElementById('statWeight').textContent = last.weight || '--';
+    document.getElementById('statArm').textContent = last.arm || '--';
+    document.getElementById('statWaist').textContent = last.waist || '--';
+    const log = document.getElementById('progressLog');
+    log.innerHTML = '';
+    [...arr].reverse().forEach((e) => {
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      row.innerHTML = `
+        <span><strong>${e.date}</strong></span>
+        <span>${e.weight || '--'} kg • Bras: ${e.arm || '--'} cm • Taille: ${e.waist || '--'} cm</span>
+      `;
+      log.appendChild(row);
+    });
+  }
+  function addProgressEntry() {
+    const w = document.getElementById('inWeight').value;
+    const a = document.getElementById('inArm').value;
+    const wa = document.getElementById('inWaist').value;
+    if (!w && !a && !wa) return;
+    state.progress.push({
+      date: new Date().toLocaleDateString('fr-FR'),
+      weight: w || (state.progress[state.progress.length - 1]?.weight || ''),
+      arm: a || (state.progress[state.progress.length - 1]?.arm || ''),
+      waist: wa || (state.progress[state.progress.length - 1]?.waist || '')
+    });
+    document.getElementById('inWeight').value = '';
+    document.getElementById('inArm').value = '';
+    document.getElementById('inWaist').value = '';
+    persist();
+    renderProgress();
+  }
+
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  renderDayPills();
+  renderWorkout();
+  renderMeals();
+  renderWater();
+  renderSupps();
+  renderProgress();
+</script>
+</body>
+</html>
